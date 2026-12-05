@@ -1,0 +1,102 @@
+# =============================================================================
+# Binaries & Go build/test artifacts
+# =============================================================================
+/pingme
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.prof
+*.coverprofile
+coverage.html
+go.work
+go.work.sum
+
+# =============================================================================
+# Environment, secrets, keys & certificates (never commit!)
+# =============================================================================
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+secrets/
+credentials*.json
+
+# =============================================================================
+# SQLite databases, WAL/SHM journals & backups (never commit user data!)
+# =============================================================================
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.bak
+*.dump
+*.sql.gz
+
+# =============================================================================
+# Frontend dependencies & build output
+# =============================================================================
+node_modules/
+/web/node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+/web/.vite/
+/web/.svelte-kit/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =============================================================================
+# AI coding agents, prompts & local assistant state
+# =============================================================================
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+PROMPT.md
+.agent/
+.agents/
+.claude/
+.cursor/
+.cursorrules
+.cursorignore
+.gemini/
+.windsurf/
+.aider*
+.cline/
+.roo/
+.goose/
+
+# =============================================================================
+# IDEs, editors, logs & OS metadata
+# =============================================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.log
+/logs/
+/tmp/
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini

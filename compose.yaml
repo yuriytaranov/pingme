@@ -1,0 +1,36 @@
+services:
+  pingme:
+    build: .
+    container_name: pingme
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HTTP_ADDR: ":8080"
+      DATABASE_PATH: "/app/data/pingme.db"
+      BACKUP_DIR: "/app/data/backups"
+    volumes:
+      - ./data:/app/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: pingme-caddy
+    restart: unless-stopped
+    depends_on:
+      - pingme
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
