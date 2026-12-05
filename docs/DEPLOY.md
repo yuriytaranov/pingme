@@ -51,18 +51,18 @@ Telegram Mini Apps требуют **HTTPS** с валидным сертифик
 1. Отправьте `/newbot` (или выберите существующего бота) и скопируйте токен.
 2. При необходимости настройте кнопку меню в `@BotFather` (`/setmenubutton` -> укажите `https://your-domain.com`) — сервис также автоматически регистрирует команды и `ChatMenuButton` при старте, если задан `MINI_APP_URL`.
 
-### Способ 1: Docker Compose + Caddy (рекомендуемый)
+### Способ 1: Docker Compose + Caddy
 
 1. На сервере (VPS с открытыми портами `80` и `443` и A-записью домена на IP сервера):
    ```bash
-   git clone <repo-url> /opt/pingme
-   cd /opt/pingme
+   git clone <repo-url> <app-dir>
+   cd <app-dir>
    cp .env.example .env
    ```
-2. Отредактируйте `/opt/pingme/.env`:
+2. Отредактируйте `.env`:
    ```dotenv
-   DOMAIN=pingme.yourdomain.com
-   MINI_APP_URL=https://pingme.yourdomain.com
+   DOMAIN=reminders.example.com
+   MINI_APP_URL=https://reminders.example.com
    TELEGRAM_BOT_TOKEN=123456789:ABCDEF...
    AUTH_SECRET=<результат команды: openssl rand -hex 32>
    DEV_ALLOW_MOCK_AUTH=false
@@ -80,40 +80,25 @@ Telegram Mini Apps требуют **HTTPS** с валидным сертифик
 5. Проверьте состояние:
    ```bash
    docker compose ps
-   curl -fsS https://pingme.yourdomain.com/healthz
+   curl -fsS https://reminders.example.com/healthz
    ```
    Caddy автоматически выпустит и будет продлевать сертификат Let's Encrypt.
 
-### Способ 2: `systemd` + системный Caddy (без Docker)
+### Способ 2: `systemd` + Nginx или Caddy (без Docker)
 
-1. Соберите бинарник:
+1. Локально скопируйте `.deploy.env.example` в `.deploy.env` (файл добавлен в `.gitignore` и не попадает в Git) и укажите свои параметры сервера, домен и пути:
    ```bash
-   make build
+   cp .deploy.env.example .deploy.env
    ```
-2. Создайте системного пользователя и структуру каталогов на сервере:
+2. Сгенерируйте готовые конфиги (`deploy/local/pingme.service` и `deploy/local/pingme.nginx.conf` — также игнорируются Git):
    ```bash
-   sudo useradd --system --home /opt/pingme --shell /usr/sbin/nologin pingme
-   sudo mkdir -p /opt/pingme/data/backups
-   sudo cp bin/pingme /opt/pingme/pingme
-   sudo cp .env.example /opt/pingme/.env
-   sudo chown -R pingme:pingme /opt/pingme
-   sudo chmod 600 /opt/pingme/.env
+   make render-deploy
    ```
-3. Заполните `/opt/pingme/.env` (`HTTP_ADDR=127.0.0.1:8080`, `TELEGRAM_BOT_TOKEN`, `MINI_APP_URL`, `AUTH_SECRET`).
-4. Установите unit-файл:
+3. На сервере создайте системного пользователя `pingme`, рабочую директорию и файл окружения (с правами `0600`), установите `pingme.service` в `/etc/systemd/system/` и настройте reverse proxy (Nginx из `deploy/local/pingme.nginx.conf` + Certbot либо Caddy) на `127.0.0.1:8080`.
+4. Для сборки статического Linux-бинарника со встроенным фронтендом и деплоя по SSH в одну команду:
    ```bash
-   sudo cp deploy/pingme.service /etc/systemd/system/pingme.service
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now pingme
+   make deploy
    ```
-5. В `/etc/caddy/Caddyfile` проксируйте трафик на `127.0.0.1:8080`:
-   ```caddyfile
-   pingme.yourdomain.com {
-       encode zstd gzip
-       reverse_proxy 127.0.0.1:8080
-   }
-   ```
-   И перезагрузите Caddy: `sudo systemctl reload caddy`.
 
 ---
 
@@ -130,8 +115,8 @@ Telegram Mini Apps требуют **HTTPS** с валидным сертифик
    ```
 2. **Ручной или cron-бэкап одной командой (без остановки сервиса):**
    ```bash
-   # Локально / systemd:
-   /opt/pingme/pingme backup /opt/pingme/data/backups/manual.db
+   # На сервере (systemd):
+   <path-to-pingme> backup <path-to-backups>/manual.db
 
    # В Docker Compose:
    docker exec pingme /app/pingme backup

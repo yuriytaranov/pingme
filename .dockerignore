@@ -2,7 +2,9 @@
 .gitignore
 .env
 .env.*
+*.env
 !.env.example
+deploy/local/
 data/
 bin/
 *.db

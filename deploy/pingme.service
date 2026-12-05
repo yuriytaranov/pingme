@@ -7,15 +7,16 @@ Wants=network-online.target
 Type=simple
 User=pingme
 Group=pingme
-WorkingDirectory=/opt/pingme
-EnvironmentFile=/opt/pingme/.env
-ExecStart=/opt/pingme/pingme serve
+ExecStart={{DEPLOY_BIN}} serve
+WorkingDirectory={{DEPLOY_WORKDIR}}
+EnvironmentFile={{DEPLOY_ENV_FILE}}
 Restart=always
-RestartSec=3
+RestartSec=5
 NoNewPrivileges=true
-PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/opt/pingme/data
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths={{DEPLOY_WORKDIR}}
 
 [Install]
 WantedBy=multi-user.target

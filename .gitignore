@@ -24,6 +24,8 @@ go.work.sum
 .env.*
 *.env
 !.env.example
+!.deploy.env.example
+/deploy/local/
 *.pem
 *.key
 *.crt
